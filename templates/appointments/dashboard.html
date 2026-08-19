@@ -1,0 +1,232 @@
+{% extends 'appointments/base.html' %}
+{% block title %}Dashboard — Noir & Co.{% endblock %}
+
+{% block extra_styles %}
+<style>
+.dash-page { padding: 3rem; }
+.dash-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2.5rem; }
+.dash-title-area {}
+.dash-eyebrow { font-size: 0.68rem; color: var(--gold); letter-spacing: 0.35em; text-transform: uppercase; margin-bottom: 0.5rem; }
+.dash-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2.5rem; font-weight: 300; color: var(--text);
+}
+.dash-title em { font-style: italic; color: var(--gold); }
+
+/* Stats */
+.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--border); margin-bottom: 2rem; border: 1px solid var(--border); }
+.stat-block { background: var(--surface); padding: 1.5rem 2rem; }
+.stat-block-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2.8rem; color: var(--gold); font-weight: 300; line-height: 1;
+}
+.stat-block-label { font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.15em; margin-top: 0.3rem; }
+
+/* Filters */
+.filters-bar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 1.2rem 1.5rem;
+  display: flex; gap: 1rem; align-items: flex-end;
+  margin-bottom: 2rem; flex-wrap: wrap;
+}
+.filter-group { display: flex; flex-direction: column; gap: 0.4rem; }
+.filter-label { font-size: 0.62rem; color: var(--text-dim); letter-spacing: 0.15em; text-transform: uppercase; }
+.filter-group input, .filter-group select {
+  width: auto; min-width: 150px; padding: 0.5rem 0.75rem; font-size: 0.82rem;
+}
+.filter-btn { align-self: flex-end; }
+
+/* Week nav */
+.week-nav { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+.day-btn {
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  font-family: 'Jost', sans-serif;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+  display: flex; flex-direction: column; align-items: center; gap: 0.1rem;
+}
+.day-btn:hover { border-color: var(--gold); color: var(--gold); }
+.day-btn.active { border-color: var(--gold); background: rgba(201,168,76,0.1); color: var(--gold); }
+.day-btn .day-name { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.1em; }
+.day-btn .day-num { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; }
+
+/* Appointments table */
+.appts-table { width: 100%; border-collapse: collapse; }
+.appts-table th {
+  text-align: left;
+  font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--text-dim); padding: 0.8rem 1rem;
+  border-bottom: 1px solid var(--border);
+  font-weight: 400;
+}
+.appts-table td {
+  padding: 1rem; border-bottom: 1px solid rgba(42,42,42,0.6);
+  font-size: 0.88rem; color: var(--text);
+  vertical-align: middle;
+}
+.appts-table tr:last-child td { border-bottom: none; }
+.appts-table tbody tr:hover td { background: rgba(255,255,255,0.01); }
+
+.appt-time { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; color: var(--gold); }
+.appt-client { font-weight: 400; }
+.appt-sub { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.1rem; }
+
+.action-form { display: inline; }
+.status-actions { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+
+.empty-state {
+  padding: 4rem;
+  text-align: center;
+  color: var(--text-dim);
+}
+.empty-state .empty-icon { font-size: 3rem; margin-bottom: 1rem; opacity: 0.3; }
+.empty-state p { font-size: 0.9rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dash-page">
+  <div class="dash-header">
+    <div class="dash-title-area">
+      <div class="dash-eyebrow">Management</div>
+      <div class="dash-title">Appointment <em>Dashboard</em></div>
+    </div>
+    <a href="/book/" class="btn btn-solid">+ New Booking</a>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-block">
+      <div class="stat-block-num">{{ stats.today }}</div>
+      <div class="stat-block-label">Today's Appointments</div>
+    </div>
+    <div class="stat-block">
+      <div class="stat-block-num">{{ stats.pending }}</div>
+      <div class="stat-block-label">Pending</div>
+    </div>
+    <div class="stat-block">
+      <div class="stat-block-num">{{ stats.confirmed }}</div>
+      <div class="stat-block-label">Confirmed</div>
+    </div>
+    <div class="stat-block">
+      <div class="stat-block-num">{{ stats.this_week }}</div>
+      <div class="stat-block-label">This Week</div>
+    </div>
+  </div>
+
+  <!-- Week nav -->
+  <div class="week-nav">
+    {% for d in week_dates %}
+    <a href="?date={{ d|date:'Y-m-d' }}&stylist={{ filter_stylist }}&status={{ filter_status }}"
+       class="day-btn {% if d|date:'Y-m-d' == filter_date %}active{% endif %}">
+      <span class="day-name">{{ d|date:"D" }}</span>
+      <span class="day-num">{{ d|date:"j" }}</span>
+    </a>
+    {% endfor %}
+  </div>
+
+  <!-- Filters -->
+  <form method="get" class="filters-bar">
+    <div class="filter-group">
+      <span class="filter-label">Date</span>
+      <input type="date" name="date" value="{{ filter_date }}">
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Stylist</span>
+      <select name="stylist">
+        <option value="">All Stylists</option>
+        {% for s in stylists %}
+        <option value="{{ s.pk }}" {% if filter_stylist == s.pk|stringformat:"s" %}selected{% endif %}>{{ s.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Status</span>
+      <select name="status">
+        <option value="">All Status</option>
+        <option value="pending" {% if filter_status == 'pending' %}selected{% endif %}>Pending</option>
+        <option value="confirmed" {% if filter_status == 'confirmed' %}selected{% endif %}>Confirmed</option>
+        <option value="cancelled" {% if filter_status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+        <option value="completed" {% if filter_status == 'completed' %}selected{% endif %}>Completed</option>
+      </select>
+    </div>
+    <button type="submit" class="btn btn-sm filter-btn">Filter</button>
+  </form>
+
+  <!-- Appointments Table -->
+  <div style="background:var(--surface); border:1px solid var(--border);">
+    {% if appointments %}
+    <table class="appts-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Time</th>
+          <th>Client</th>
+          <th>Service</th>
+          <th>Stylist</th>
+          <th>Price</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for appt in appointments %}
+        <tr>
+          <td style="color:var(--text-dim)">{{ appt.pk|stringformat:"04d" }}</td>
+          <td><div class="appt-time">{{ appt.time|time:"g:i A" }}</div></td>
+          <td>
+            <div class="appt-client">{{ appt.client_name }}</div>
+            <div class="appt-sub">{{ appt.client_email }}</div>
+            {% if appt.client_phone %}<div class="appt-sub">{{ appt.client_phone }}</div>{% endif %}
+          </td>
+          <td>
+            <div>{{ appt.service.name }}</div>
+            <div class="appt-sub">{{ appt.service.duration_minutes }} min</div>
+          </td>
+          <td>{{ appt.stylist.name }}</td>
+          <td style="font-family:'Cormorant Garamond',serif; color:var(--gold); font-size:1.05rem;">₦{{ appt.service.price }}</td>
+          <td><span class="badge badge-{{ appt.status }}">{{ appt.status }}</span></td>
+          <td>
+            <div class="status-actions">
+              {% if appt.status == 'pending' %}
+              <form class="action-form" method="post" action="/update-status/{{ appt.pk }}/">
+                {% csrf_token %}<input type="hidden" name="status" value="confirmed">
+                <button type="submit" class="btn btn-sm btn-success">Confirm</button>
+              </form>
+              <form class="action-form" method="post" action="/update-status/{{ appt.pk }}/">
+                {% csrf_token %}<input type="hidden" name="status" value="cancelled">
+                <button type="submit" class="btn btn-sm btn-danger">Cancel</button>
+              </form>
+              {% elif appt.status == 'confirmed' %}
+              <form class="action-form" method="post" action="/update-status/{{ appt.pk }}/">
+                {% csrf_token %}<input type="hidden" name="status" value="completed">
+                <button type="submit" class="btn btn-sm">Done</button>
+              </form>
+              <form class="action-form" method="post" action="/update-status/{{ appt.pk }}/">
+                {% csrf_token %}<input type="hidden" name="status" value="cancelled">
+                <button type="submit" class="btn btn-sm btn-danger">Cancel</button>
+              </form>
+              {% else %}
+              <span style="color:var(--text-dim); font-size:0.75rem;">—</span>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">📅</div>
+      <p>No appointments found for the selected filters.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

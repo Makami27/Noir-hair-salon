@@ -1,0 +1,129 @@
+{% extends 'appointments/base.html' %}
+{% block title %}Confirmed — Noir & Co.{% endblock %}
+
+{% block extra_styles %}
+<style>
+.confirm-page {
+  min-height: calc(100vh - 140px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 3rem;
+}
+.confirm-card {
+  max-width: 560px; width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 3rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.confirm-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+.confirm-icon {
+  width: 70px; height: 70px;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.8rem;
+  margin: 0 auto 1.5rem;
+  background: rgba(201,168,76,0.08);
+}
+.confirm-eyebrow {
+  font-size: 0.68rem; color: var(--gold);
+  letter-spacing: 0.3em; text-transform: uppercase;
+  margin-bottom: 0.8rem;
+}
+.confirm-card h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2.5rem; font-weight: 300; color: var(--text);
+  margin-bottom: 0.5rem;
+}
+.confirm-card h1 em { font-style: italic; color: var(--gold); }
+.confirm-id {
+  font-size: 0.7rem; color: var(--text-dim);
+  letter-spacing: 0.2em; margin-bottom: 2rem;
+}
+.confirm-details {
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 1.5rem 0; margin: 2rem 0;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem;
+  text-align: left;
+}
+.detail-item {}
+.detail-label { font-size: 0.62rem; color: var(--text-dim); letter-spacing: 0.2em; text-transform: uppercase; }
+.detail-value { font-size: 0.9rem; color: var(--text); margin-top: 0.2rem; }
+.detail-value.gold { color: var(--gold); font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; }
+.confirm-note {
+  font-size: 0.82rem; color: var(--text-muted);
+  line-height: 1.7; margin-bottom: 2rem;
+}
+.confirm-actions { display: flex; gap: 1rem; justify-content: center; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="confirm-page">
+  <div class="confirm-card">
+    <div class="confirm-icon">✓</div>
+    <div class="confirm-eyebrow">Reservation Confirmed</div>
+    <h1>You're <em>booked</em>.</h1>
+    <div class="confirm-id">Confirmation #{{ appointment.pk|stringformat:"04d" }}</div>
+
+    <div class="confirm-details">
+      <div class="detail-item">
+        <div class="detail-label">Guest</div>
+        <div class="detail-value">{{ appointment.client_name }}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Service</div>
+        <div class="detail-value">{{ appointment.service.name }}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Stylist</div>
+        <div class="detail-value">{{ appointment.stylist.name }}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Date</div>
+        <div class="detail-value">{{ appointment.date|date:"N j, Y" }}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Time</div>
+        <div class="detail-value">{{ appointment.time|time:"g:i A" }}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Total</div>
+        <div class="detail-value gold">₦{{ appointment.service.price }}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Status</div>
+        <div class="detail-value"><span class="badge badge-{{ appointment.status }}">{{ appointment.status }}</span></div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Duration</div>
+        <div class="detail-value">{{ appointment.service.duration_minutes }} min</div>
+      </div>
+    </div>
+
+    {% if appointment.notes %}
+    <div style="text-align:left; margin-bottom:1.5rem; background:var(--surface2); padding:1rem; border-left:2px solid var(--gold);">
+      <div style="font-size:0.65rem; color:var(--text-dim); letter-spacing:0.2em; text-transform:uppercase; margin-bottom:0.4rem;">Your Notes</div>
+      <div style="font-size:0.85rem; color:var(--text-muted);">{{ appointment.notes }}</div>
+    </div>
+    {% endif %}
+
+    <p class="confirm-note">
+      A confirmation has been noted for <strong style="color:var(--text)">{{ appointment.client_email }}</strong>.
+      Please arrive 5 minutes before your appointment. We look forward to welcoming you.
+    </p>
+
+    <div class="confirm-actions">
+      <a href="/" class="btn">Back to Home</a>
+      <a href="/book/" class="btn btn-solid">Book Another</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,250 @@
+{% extends 'appointments/base.html' %}
+{% block title %}Noir & Co. — Luxury Hair Studio{% endblock %}
+
+{% block extra_styles %}
+<style>
+.hero {
+  min-height: calc(100vh - 70px);
+  display: flex; align-items: center;
+  padding: 0 3rem;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: 
+    radial-gradient(ellipse 80% 60% at 50% 50%, rgba(201,168,76,0.06) 0%, transparent 70%);
+}
+.hero-line {
+  position: absolute;
+  top: 50%; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(201,168,76,0.15), transparent);
+}
+.hero-content { max-width: 700px; position: relative; z-index: 1; }
+.hero-eyebrow {
+  font-size: 0.7rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 1.5rem;
+  display: flex; align-items: center; gap: 1rem;
+}
+.hero-eyebrow::before {
+  content: '';
+  display: block; width: 40px; height: 1px;
+  background: var(--gold);
+}
+.hero h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(3rem, 6vw, 5.5rem);
+  font-weight: 300;
+  line-height: 1.05;
+  color: var(--text);
+  margin-bottom: 1.5rem;
+}
+.hero h1 em {
+  font-style: italic;
+  color: var(--gold);
+  font-weight: 300;
+}
+.hero p {
+  font-size: 1rem;
+  color: var(--text-muted);
+  line-height: 1.8;
+  max-width: 480px;
+  margin-bottom: 2.5rem;
+}
+.hero-actions { display: flex; gap: 1rem; align-items: center; }
+.hero-stats {
+  position: absolute;
+  right: 3rem; top: 50%;
+  transform: translateY(-50%);
+  display: flex; flex-direction: column; gap: 1.5rem;
+}
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 1.2rem 1.5rem;
+  min-width: 140px;
+  text-align: center;
+}
+.stat-number {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2.5rem;
+  color: var(--gold);
+  line-height: 1;
+  font-weight: 300;
+}
+.stat-label {
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-top: 0.3rem;
+}
+
+/* Services */
+.section { padding: 5rem 3rem; }
+.section-header { margin-bottom: 3rem; }
+.section-eyebrow {
+  font-size: 0.68rem; letter-spacing: 0.4em; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 1rem;
+  display: flex; align-items: center; gap: 1rem;
+}
+.section-eyebrow::before { content:''; width:30px; height:1px; background:var(--gold); display:block; }
+.section h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  font-weight: 300; color: var(--text);
+}
+.section h2 em { font-style: italic; color: var(--gold); }
+
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+}
+.service-card {
+  background: var(--surface);
+  padding: 2rem;
+  transition: background 0.25s;
+}
+.service-card:hover { background: var(--surface2); }
+.service-icon { font-size: 2rem; margin-bottom: 1rem; }
+.service-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.3rem; font-weight: 400;
+  color: var(--text); margin-bottom: 0.5rem;
+}
+.service-desc { font-size: 0.85rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 1rem; }
+.service-meta { display: flex; justify-content: space-between; align-items: center; }
+.service-duration { font-size: 0.7rem; color: var(--text-dim); letter-spacing: 0.1em; }
+.service-price {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.4rem; color: var(--gold);
+}
+
+/* Team */
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 1.5rem;
+}
+.stylist-card {
+  border: 1px solid var(--border);
+  padding: 2rem;
+  background: var(--surface);
+}
+.stylist-avatar {
+  width: 60px; height: 60px;
+  border-radius: 50%;
+  background: rgba(201,168,76,0.15);
+  border: 1px solid var(--gold);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.3rem; color: var(--gold);
+  margin-bottom: 1rem;
+}
+.stylist-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.3rem; color: var(--text); margin-bottom: 0.3rem;
+}
+.stylist-spec { font-size: 0.75rem; color: var(--gold); letter-spacing: 0.1em; margin-bottom: 0.8rem; }
+.stylist-bio { font-size: 0.85rem; color: var(--text-muted); line-height: 1.6; }
+
+.cta-section {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 5rem 3rem;
+  text-align: center;
+}
+.cta-section h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  font-weight: 300; margin-bottom: 1rem;
+}
+.cta-section h2 em { font-style: italic; color: var(--gold); }
+.cta-section p { color: var(--text-muted); margin-bottom: 2rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-line"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">Luxury Hair Studio</div>
+    <h1>Where <em>style</em><br>meets<br>artistry.</h1>
+    <p>Noir & Co. is Lagos' premier destination for bespoke hair services. Every appointment is a private experience crafted around you.</p>
+    <div class="hero-actions">
+      <a href="/book/" class="btn btn-solid">Book an Appointment</a>
+      <a href="#services" class="btn">Explore Services</a>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-card">
+      <div class="stat-number">{{ today_count }}</div>
+      <div class="stat-label">Today's Bookings</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">{{ upcoming_count }}</div>
+      <div class="stat-label">Upcoming</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">{{ services|length }}</div>
+      <div class="stat-label">Services</div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="services">
+  <div class="section-header">
+    <div class="section-eyebrow">Our Offerings</div>
+    <h2>Curated <em>services</em><br>for the discerning.</h2>
+  </div>
+  <div class="services-grid">
+    {% for service in services %}
+    <div class="service-card">
+      <div class="service-icon">{{ service.icon }}</div>
+      <div class="service-name">{{ service.name }}</div>
+      <div class="service-desc">{{ service.description }}</div>
+      <div class="service-meta">
+        <span class="service-duration">{{ service.duration_minutes }} min</span>
+        <span class="service-price">₦{{ service.price }}</span>
+      </div>
+    </div>
+    {% empty %}
+    <div class="service-card"><p style="color:var(--text-muted)">No services available yet.</p></div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section" id="team">
+  <div class="section-header">
+    <div class="section-eyebrow">Our Team</div>
+    <h2>Meet the <em>artisans</em>.</h2>
+  </div>
+  <div class="team-grid">
+    {% for stylist in stylists %}
+    <div class="stylist-card">
+      <div class="stylist-avatar">{{ stylist.avatar_initials }}</div>
+      <div class="stylist-name">{{ stylist.name }}</div>
+      <div class="stylist-spec">{{ stylist.specialties }}</div>
+      <div class="stylist-bio">{{ stylist.bio }}</div>
+    </div>
+    {% empty %}
+    <p style="color:var(--text-muted)">No stylists available yet.</p>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="cta-section">
+  <h2>Ready for your<br><em>transformation</em>?</h2>
+  <p>Reserve your appointment in under two minutes.</p>
+  <a href="/book/" class="btn btn-solid">Book Now</a>
+</section>
+{% endblock %}

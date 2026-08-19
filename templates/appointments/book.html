@@ -1,0 +1,306 @@
+{% extends 'appointments/base.html' %}
+{% block title %}Book an Appointment — Noir & Co.{% endblock %}
+
+{% block extra_styles %}
+<style>
+.book-page { padding: 4rem 3rem; }
+.book-header { max-width: 600px; margin-bottom: 3rem; }
+.book-eyebrow {
+  font-size: 0.68rem; letter-spacing: 0.4em; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 1rem;
+  display: flex; align-items: center; gap: 1rem;
+}
+.book-eyebrow::before { content:''; width:30px; height:1px; background:var(--gold); display:block; }
+.book-header h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2rem, 4vw, 3rem); font-weight: 300; color: var(--text);
+}
+.book-header h1 em { font-style: italic; color: var(--gold); }
+.book-header p { color: var(--text-muted); font-size: 0.9rem; margin-top: 1rem; line-height: 1.7; }
+
+.book-layout { display: grid; grid-template-columns: 1fr 360px; gap: 3rem; max-width: 1100px; }
+
+.form-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 2.5rem;
+}
+.form-section { margin-bottom: 2.5rem; }
+.form-section-title {
+  font-size: 0.7rem; letter-spacing: 0.25em; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 1.5rem;
+  padding-bottom: 0.75rem; border-bottom: 1px solid var(--border);
+}
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+.services-select, .stylists-select {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;
+}
+.option-card {
+  border: 1px solid var(--border);
+  padding: 1rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+}
+.option-card:hover { border-color: var(--gold); }
+.option-card.selected { border-color: var(--gold); background: rgba(201,168,76,0.06); }
+.option-card input[type=radio] { position: absolute; opacity: 0; }
+.option-icon { font-size: 1.3rem; margin-bottom: 0.4rem; }
+.option-name { font-size: 0.85rem; color: var(--text); font-weight: 400; margin-bottom: 0.2rem; }
+.option-meta { font-size: 0.72rem; color: var(--text-muted); }
+.option-price { color: var(--gold); font-family: 'Cormorant Garamond', serif; font-size: 1rem; }
+.option-check {
+  position: absolute; top: 0.5rem; right: 0.5rem;
+  width: 14px; height: 14px; border: 1px solid var(--border);
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+}
+.option-card.selected .option-check {
+  background: var(--gold); border-color: var(--gold);
+}
+.option-card.selected .option-check::after {
+  content: '✓'; font-size: 9px; color: var(--bg);
+}
+
+.times-grid { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.time-btn {
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  font-family: 'Jost', sans-serif;
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.time-btn:hover:not(:disabled) { border-color: var(--gold); color: var(--gold); }
+.time-btn.selected { border-color: var(--gold); background: var(--gold); color: var(--bg); }
+.time-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.time-loading { color: var(--text-dim); font-size: 0.8rem; font-style: italic; }
+
+/* Summary sidebar */
+.summary-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 2rem;
+  position: sticky; top: 90px;
+  height: fit-content;
+}
+.summary-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.3rem; color: var(--text);
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+.summary-item { margin-bottom: 1rem; }
+.summary-item-label { font-size: 0.65rem; color: var(--text-dim); letter-spacing: 0.2em; text-transform: uppercase; }
+.summary-item-value { font-size: 0.9rem; color: var(--text); margin-top: 0.2rem; }
+.summary-price {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2rem; color: var(--gold);
+}
+.summary-divider { border: none; border-top: 1px solid var(--border); margin: 1.5rem 0; }
+.summary-empty { color: var(--text-dim); font-size: 0.8rem; font-style: italic; }
+
+input[type="time"]::-webkit-calendar-picker-indicator { filter: invert(0.5); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="book-page">
+  <div class="book-header">
+    <div class="book-eyebrow">Reservations</div>
+    <h1>Book your <em>appointment</em>.</h1>
+    <p>Select your service, preferred stylist, and a time that works for you. We'll confirm your booking within the hour.</p>
+  </div>
+
+  <form method="post" id="bookingForm">
+    {% csrf_token %}
+    <div class="book-layout">
+      <div>
+        <!-- Service Selection -->
+        <div class="form-card" style="margin-bottom: 1.5rem;">
+          <div class="form-section">
+            <div class="form-section-title">01 — Select a Service</div>
+            <div class="services-select">
+              {% for service in services %}
+              <label class="option-card" onclick="selectService(this, '{{ service.pk }}', '{{ service.name }}', '{{ service.price }}', '{{ service.duration_minutes }}')">
+                <input type="radio" name="service" value="{{ service.pk }}" required>
+                <div class="option-check"></div>
+                <div class="option-icon">{{ service.icon }}</div>
+                <div class="option-name">{{ service.name }}</div>
+                <div class="option-meta">{{ service.duration_minutes }} min</div>
+                <div class="option-price">₦{{ service.price }}</div>
+              </label>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <!-- Stylist Selection -->
+        <div class="form-card" style="margin-bottom: 1.5rem;">
+          <div class="form-section">
+            <div class="form-section-title">02 — Choose your Stylist</div>
+            <div class="stylists-select">
+              {% for stylist in stylists %}
+              <label class="option-card" onclick="selectStylist(this, '{{ stylist.pk }}', '{{ stylist.name }}')">
+                <input type="radio" name="stylist" value="{{ stylist.pk }}" required>
+                <div class="option-check"></div>
+                <div class="option-icon" style="font-family:'Cormorant Garamond',serif; font-size:1.5rem; color:var(--gold);">{{ stylist.avatar_initials }}</div>
+                <div class="option-name">{{ stylist.name }}</div>
+                <div class="option-meta">{{ stylist.specialties }}</div>
+              </label>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <!-- Date & Time -->
+        <div class="form-card" style="margin-bottom: 1.5rem;">
+          <div class="form-section">
+            <div class="form-section-title">03 — Date & Time</div>
+            <div class="form-row" style="margin-bottom: 1.5rem;">
+              <div class="form-group" style="margin:0">
+                <label>Date</label>
+                <input type="date" name="date" id="dateInput" min="{{ min_date }}" max="{{ max_date }}" required onchange="loadTimes()">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Available Times</label>
+              <input type="hidden" name="time" id="timeInput" required>
+              <div class="times-grid" id="timesGrid">
+                <span class="time-loading">Select a stylist and date to see available times.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Client Info -->
+        <div class="form-card">
+          <div class="form-section">
+            <div class="form-section-title">04 — Your Details</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" name="client_name" placeholder="Your name" required>
+              </div>
+              <div class="form-group">
+                <label>Email</label>
+                <input type="email" name="client_email" placeholder="you@email.com" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Phone (optional)</label>
+              <input type="tel" name="client_phone" placeholder="+234 xxx xxx xxxx">
+            </div>
+            <div class="form-group">
+              <label>Special Notes</label>
+              <textarea name="notes" placeholder="Any requests or preferences…"></textarea>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-solid" style="width:100%; justify-content:center; display:block; text-align:center;">
+            Confirm Reservation
+          </button>
+        </div>
+      </div>
+
+      <!-- Summary Sidebar -->
+      <div>
+        <div class="summary-card">
+          <div class="summary-title">Booking Summary</div>
+          <div class="summary-item">
+            <div class="summary-item-label">Service</div>
+            <div class="summary-item-value" id="sum-service"><span class="summary-empty">Not selected</span></div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-item-label">Stylist</div>
+            <div class="summary-item-value" id="sum-stylist"><span class="summary-empty">Not selected</span></div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-item-label">Date & Time</div>
+            <div class="summary-item-value" id="sum-datetime"><span class="summary-empty">Not selected</span></div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-item-label">Duration</div>
+            <div class="summary-item-value" id="sum-duration"><span class="summary-empty">—</span></div>
+          </div>
+          <hr class="summary-divider">
+          <div class="summary-item">
+            <div class="summary-item-label">Total</div>
+            <div class="summary-price" id="sum-price">₦—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+
+<script>
+let selectedStylist = null;
+let selectedDate = null;
+
+function selectService(el, id, name, price, duration) {
+  document.querySelectorAll('.services-select .option-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('sum-service').textContent = name;
+  document.getElementById('sum-price').textContent = '₦' + parseFloat(price).toLocaleString();
+  document.getElementById('sum-duration').textContent = duration + ' minutes';
+}
+
+function selectStylist(el, id, name) {
+  document.querySelectorAll('.stylists-select .option-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedStylist = id;
+  document.getElementById('sum-stylist').textContent = name;
+  loadTimes();
+}
+
+function loadTimes() {
+  const dateInput = document.getElementById('dateInput');
+  selectedDate = dateInput.value;
+  const grid = document.getElementById('timesGrid');
+
+  if (!selectedDate) { return; }
+  if (!selectedStylist) {
+    grid.innerHTML = '<span class="time-loading">Please select a stylist first.</span>';
+    return;
+  }
+
+  grid.innerHTML = '<span class="time-loading">Loading availability…</span>';
+
+  fetch(`/api/available-times/?stylist=${selectedStylist}&date=${selectedDate}`)
+    .then(r => r.json())
+    .then(data => {
+      grid.innerHTML = '';
+      document.getElementById('timeInput').value = '';
+      data.times.forEach(t => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'time-btn';
+        btn.textContent = formatTime(t.time);
+        btn.disabled = !t.available;
+        if (t.available) {
+          btn.onclick = () => selectTime(btn, t.time);
+        }
+        grid.appendChild(btn);
+      });
+    });
+}
+
+function selectTime(btn, time) {
+  document.querySelectorAll('.time-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  document.getElementById('timeInput').value = time;
+  const dateVal = document.getElementById('dateInput').value;
+  document.getElementById('sum-datetime').textContent = dateVal + ' at ' + formatTime(time);
+}
+
+function formatTime(t) {
+  const [h, m] = t.split(':').map(Number);
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  const hour = h % 12 || 12;
+  return `${hour}:${m.toString().padStart(2,'0')} ${ampm}`;
+}
+</script>
+{% endblock %}
