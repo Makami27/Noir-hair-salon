@@ -8,6 +8,18 @@ class Service(models.Model):
     duration_minutes = models.IntegerField(default=60)
     price = models.DecimalField(max_digits=8, decimal_places=2)
     icon = models.CharField(max_length=50, default='✂️')
+    image = models.ImageField(
+        upload_to='services/', blank=True, null=True,
+        help_text='Primary showcase photo for this service.'
+    )
+    image_alt = models.ImageField(
+        upload_to='services/', blank=True, null=True,
+        help_text="Optional second photo (e.g. a men's version) shown via a toggle on the card."
+    )
+    image_alt_label = models.CharField(
+        max_length=30, blank=True, default='For Men',
+        help_text='Label shown on the toggle button for the alternate photo.'
+    )
 
     def __str__(self):
         return self.name

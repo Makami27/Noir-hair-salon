@@ -34,7 +34,7 @@
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 
 .services-select, .stylists-select {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem;
 }
 .option-card {
   border: 1px solid var(--border);
@@ -104,6 +104,22 @@
 .summary-empty { color: var(--text-dim); font-size: 0.8rem; font-style: italic; }
 
 input[type="time"]::-webkit-calendar-picker-indicator { filter: invert(0.5); }
+
+/* ---------- Responsive: tablet ---------- */
+@media (max-width: 968px) {
+  .book-page { padding: 3rem 2rem; }
+  .book-layout { grid-template-columns: 1fr; max-width: 100%; }
+  .summary-card { position: static; }
+}
+
+/* ---------- Responsive: mobile ---------- */
+@media (max-width: 640px) {
+  .book-page { padding: 2.5rem 1.25rem; }
+  .form-card { padding: 1.5rem; }
+  .form-row { grid-template-columns: 1fr; gap: 1rem; }
+  .services-select, .stylists-select { grid-template-columns: repeat(2, 1fr); }
+  .summary-card { padding: 1.5rem; }
+}
 </style>
 {% endblock %}
 

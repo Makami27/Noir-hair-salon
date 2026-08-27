@@ -110,17 +110,64 @@
 }
 .service-card {
   background: var(--surface);
-  padding: 2rem;
   transition: background 0.25s;
+  display: flex;
+  flex-direction: column;
 }
 .service-card:hover { background: var(--surface2); }
-.service-icon { font-size: 2rem; margin-bottom: 1rem; }
+
+.service-photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: #000;
+  overflow: hidden;
+}
+.service-photo img {
+  width: 100%; height: 100%;
+  object-fit: contain;
+  object-position: center;
+  display: block;
+  transition: opacity 0.2s;
+}
+.service-photo-fallback {
+  width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2.5rem;
+  background: var(--surface2);
+}
+.service-toggle {
+  position: absolute;
+  top: 0.75rem; right: 0.75rem;
+  display: flex;
+  border: 1px solid rgba(201,168,76,0.5);
+  background: rgba(10,10,10,0.75);
+  backdrop-filter: blur(6px);
+  border-radius: 2px;
+  overflow: hidden;
+  z-index: 2;
+}
+.service-toggle button {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: 'Jost', sans-serif;
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.4rem 0.7rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.service-toggle button.active { background: var(--gold); color: var(--bg); }
+
+.service-body { padding: 1.75rem; flex: 1; display: flex; flex-direction: column; }
 .service-name {
   font-family: 'Cormorant Garamond', serif;
   font-size: 1.3rem; font-weight: 400;
   color: var(--text); margin-bottom: 0.5rem;
 }
-.service-desc { font-size: 0.85rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 1rem; }
+.service-desc { font-size: 0.85rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 1rem; flex: 1; }
 .service-meta { display: flex; justify-content: space-between; align-items: center; }
 .service-duration { font-size: 0.7rem; color: var(--text-dim); letter-spacing: 0.1em; }
 .service-price {
@@ -170,6 +217,37 @@
 }
 .cta-section h2 em { font-style: italic; color: var(--gold); }
 .cta-section p { color: var(--text-muted); margin-bottom: 2rem; }
+
+/* ---------- Responsive: tablet ---------- */
+@media (max-width: 968px) {
+  .hero { padding: 6rem 2rem 3rem; flex-direction: column; align-items: flex-start; min-height: auto; }
+  .hero-stats {
+    position: static; transform: none;
+    flex-direction: row; flex-wrap: wrap;
+    margin-top: 2.5rem; width: 100%; gap: 1rem;
+  }
+  .stat-card { flex: 1; min-width: 120px; }
+  .section { padding: 4rem 2rem; }
+  .cta-section { padding: 4rem 2rem; }
+}
+
+/* ---------- Responsive: mobile ---------- */
+@media (max-width: 640px) {
+  .hero { padding: 5.5rem 1.25rem 2.5rem; }
+  .hero h1 { font-size: clamp(2.4rem, 11vw, 3.2rem); }
+  .hero p { max-width: 100%; font-size: 0.92rem; }
+  .hero-actions { flex-direction: column; align-items: stretch; gap: 0.75rem; width: 100%; }
+  .hero-actions .btn { text-align: center; width: 100%; }
+  .hero-stats { gap: 0.6rem; }
+  .stat-card { padding: 0.9rem 1rem; min-width: 100px; }
+  .stat-number { font-size: 2rem; }
+
+  .section { padding: 3rem 1.25rem; }
+  .section-header { margin-bottom: 2rem; }
+  .services-grid { grid-template-columns: 1fr; }
+  .team-grid { grid-template-columns: 1fr; }
+  .cta-section { padding: 3.5rem 1.25rem; }
+}
 </style>
 {% endblock %}
 
@@ -209,16 +287,30 @@
   <div class="services-grid">
     {% for service in services %}
     <div class="service-card">
-      <div class="service-icon">{{ service.icon }}</div>
-      <div class="service-name">{{ service.name }}</div>
-      <div class="service-desc">{{ service.description }}</div>
-      <div class="service-meta">
-        <span class="service-duration">{{ service.duration_minutes }} min</span>
-        <span class="service-price">₦{{ service.price }}</span>
+      <div class="service-photo">
+        {% if service.image %}
+        <img src="{{ service.image.url }}" alt="{{ service.name }} results" id="service-img-{{ service.pk }}" loading="lazy" width="1100" height="880">
+        {% if service.image_alt %}
+        <div class="service-toggle">
+          <button type="button" class="active" onclick="swapServiceImage(this, {{ service.pk }}, '{{ service.image.url }}')">Women</button>
+          <button type="button" onclick="swapServiceImage(this, {{ service.pk }}, '{{ service.image_alt.url }}')">{{ service.image_alt_label|default:"Men" }}</button>
+        </div>
+        {% endif %}
+        {% else %}
+        <div class="service-photo-fallback">{{ service.icon }}</div>
+        {% endif %}
+      </div>
+      <div class="service-body">
+        <div class="service-name">{{ service.name }}</div>
+        <div class="service-desc">{{ service.description }}</div>
+        <div class="service-meta">
+          <span class="service-duration">{{ service.duration_minutes }} min</span>
+          <span class="service-price">₦{{ service.price }}</span>
+        </div>
       </div>
     </div>
     {% empty %}
-    <div class="service-card"><p style="color:var(--text-muted)">No services available yet.</p></div>
+    <div class="service-card"><div class="service-body"><p style="color:var(--text-muted)">No services available yet.</p></div></div>
     {% endfor %}
   </div>
 </section>
@@ -247,4 +339,16 @@
   <p>Reserve your appointment in under two minutes.</p>
   <a href="/book/" class="btn btn-solid">Book Now</a>
 </section>
+
+<script>
+function swapServiceImage(btn, serviceId, url) {
+  const img = document.getElementById('service-img-' + serviceId);
+  if (img) {
+    img.style.opacity = 0;
+    setTimeout(() => { img.src = url; img.style.opacity = 1; }, 120);
+  }
+  btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+</script>
 {% endblock %}
