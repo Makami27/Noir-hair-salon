@@ -1,322 +1,210 @@
 {% extends 'appointments/base.html' %}
-{% block title %}Book an Appointment — Noir & Co.{% endblock %}
+{% block title %}Book an appointment — Noir & Co.{% endblock %}
 
 {% block extra_styles %}
 <style>
-.book-page { padding: 4rem 3rem; }
-.book-header { max-width: 600px; margin-bottom: 3rem; }
-.book-eyebrow {
-  font-size: 0.68rem; letter-spacing: 0.4em; text-transform: uppercase;
-  color: var(--gold); margin-bottom: 1rem;
-  display: flex; align-items: center; gap: 1rem;
-}
-.book-eyebrow::before { content:''; width:30px; height:1px; background:var(--gold); display:block; }
-.book-header h1 {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: clamp(2rem, 4vw, 3rem); font-weight: 300; color: var(--text);
-}
-.book-header h1 em { font-style: italic; color: var(--gold); }
-.book-header p { color: var(--text-muted); font-size: 0.9rem; margin-top: 1rem; line-height: 1.7; }
+.book-page { padding: clamp(2.5rem, 5vw, 4rem) clamp(1.25rem, 4vw, 3.5rem) 5rem; max-width: 1240px; margin: 0 auto; }
+.book-page h1 { font-size: clamp(2.6rem, 6vw, 4.5rem); color: var(--wine); }
+.book-intro { color: var(--muted); margin: 1rem 0 2.5rem; max-width: 34rem; }
+.book-layout { display: grid; grid-template-columns: minmax(0,1fr) 340px; gap: 2rem; align-items: start; }
+.step { background: var(--paper); border: 0; border-radius: 16px; padding: clamp(1.25rem, 3vw, 2rem); margin-bottom: 1.25rem; }
+.step h2 { font-size: 1.6rem; margin-bottom: 1.25rem; }
+.options { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 0.75rem; }
+.option { position: relative; display: block; margin: 0; border: 2px solid var(--line); border-radius: 12px; padding: 1rem; cursor: pointer; }
+.option:hover { border-color: var(--wine); }
+.option input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.option:has(input:checked) { border-color: var(--wine); background: var(--wine); color: var(--paper); }
+.option:has(input:focus-visible) { outline: 3px solid var(--wine); outline-offset: 3px; }
+.option strong { display: block; font-size: 1.05rem; }
+.option span { display: block; font-size: 0.9rem; opacity: 0.8; font-weight: 400; }
+.option b { display: block; margin-top: 0.4rem; font-size: 1.15rem; }
+.field { margin-bottom: 1.25rem; }
+.field-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 1rem; }
+.date-field { max-width: 280px; }
+.times { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 0.5rem; }
+.time-btn { padding: 0.55rem; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); font: inherit; cursor: pointer; }
+.time-btn:hover:not(:disabled) { border-color: var(--wine); }
+.time-btn[aria-pressed="true"] { background: var(--wine); border-color: var(--wine); color: var(--paper); }
+.time-btn:disabled { opacity: 0.35; text-decoration: line-through; cursor: not-allowed; }
+.times-note { grid-column: 1 / -1; color: var(--muted); }
+.form-error { color: #9b1c1c; font-weight: 700; margin-top: 0.75rem; }
+.submit { width: 100%; }
 
-.book-layout { display: grid; grid-template-columns: 1fr 360px; gap: 3rem; max-width: 1100px; }
-
-.form-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  padding: 2.5rem;
-}
-.form-section { margin-bottom: 2.5rem; }
-.form-section-title {
-  font-size: 0.7rem; letter-spacing: 0.25em; text-transform: uppercase;
-  color: var(--gold); margin-bottom: 1.5rem;
-  padding-bottom: 0.75rem; border-bottom: 1px solid var(--border);
-}
-.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-
-.services-select, .stylists-select {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem;
-}
-.option-card {
-  border: 1px solid var(--border);
-  padding: 1rem;
-  cursor: pointer;
-  transition: all 0.2s;
-  position: relative;
-}
-.option-card:hover { border-color: var(--gold); }
-.option-card.selected { border-color: var(--gold); background: rgba(201,168,76,0.06); }
-.option-card input[type=radio] { position: absolute; opacity: 0; }
-.option-icon { font-size: 1.3rem; margin-bottom: 0.4rem; }
-.option-name { font-size: 0.85rem; color: var(--text); font-weight: 400; margin-bottom: 0.2rem; }
-.option-meta { font-size: 0.72rem; color: var(--text-muted); }
-.option-price { color: var(--gold); font-family: 'Cormorant Garamond', serif; font-size: 1rem; }
-.option-check {
-  position: absolute; top: 0.5rem; right: 0.5rem;
-  width: 14px; height: 14px; border: 1px solid var(--border);
-  border-radius: 50%; display: flex; align-items: center; justify-content: center;
-}
-.option-card.selected .option-check {
-  background: var(--gold); border-color: var(--gold);
-}
-.option-card.selected .option-check::after {
-  content: '✓'; font-size: 9px; color: var(--bg);
-}
-
-.times-grid { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.time-btn {
-  padding: 0.4rem 0.8rem;
-  border: 1px solid var(--border);
-  background: transparent;
-  color: var(--text-muted);
-  font-family: 'Jost', sans-serif;
-  font-size: 0.78rem;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-.time-btn:hover:not(:disabled) { border-color: var(--gold); color: var(--gold); }
-.time-btn.selected { border-color: var(--gold); background: var(--gold); color: var(--bg); }
-.time-btn:disabled { opacity: 0.3; cursor: not-allowed; }
-.time-loading { color: var(--text-dim); font-size: 0.8rem; font-style: italic; }
-
-/* Summary sidebar */
-.summary-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  padding: 2rem;
-  position: sticky; top: 90px;
-  height: fit-content;
-}
-.summary-title {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 1.3rem; color: var(--text);
-  margin-bottom: 1.5rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--border);
-}
-.summary-item { margin-bottom: 1rem; }
-.summary-item-label { font-size: 0.65rem; color: var(--text-dim); letter-spacing: 0.2em; text-transform: uppercase; }
-.summary-item-value { font-size: 0.9rem; color: var(--text); margin-top: 0.2rem; }
-.summary-price {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 2rem; color: var(--gold);
-}
-.summary-divider { border: none; border-top: 1px solid var(--border); margin: 1.5rem 0; }
-.summary-empty { color: var(--text-dim); font-size: 0.8rem; font-style: italic; }
-
-input[type="time"]::-webkit-calendar-picker-indicator { filter: invert(0.5); }
-
-/* ---------- Responsive: tablet ---------- */
-@media (max-width: 968px) {
-  .book-page { padding: 3rem 2rem; }
-  .book-layout { grid-template-columns: 1fr; max-width: 100%; }
-  .summary-card { position: static; }
-}
-
-/* ---------- Responsive: mobile ---------- */
-@media (max-width: 640px) {
-  .book-page { padding: 2.5rem 1.25rem; }
-  .form-card { padding: 1.5rem; }
-  .form-row { grid-template-columns: 1fr; gap: 1rem; }
-  .services-select, .stylists-select { grid-template-columns: repeat(2, 1fr); }
-  .summary-card { padding: 1.5rem; }
+.summary { position: sticky; top: calc(var(--nav-h) + 1rem); background: var(--ink); color: var(--wall); border-radius: 16px; padding: 1.75rem; }
+.summary h2 { font-size: 1.5rem; margin-bottom: 1.25rem; }
+.summary dl div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.7rem 0; border-top: 1px solid rgba(230,233,245,.2); }
+.summary dt { opacity: 0.7; }
+.summary dd { text-align: right; font-weight: 500; }
+.summary .total dd { font-size: 1.8rem; font-weight: 800; }
+.summary .total { align-items: baseline; }
+@media (max-width: 900px) {
+  .book-layout { grid-template-columns: minmax(0,1fr); }
+  .summary { position: static; }
 }
 </style>
 {% endblock %}
 
 {% block content %}
 <div class="book-page">
-  <div class="book-header">
-    <div class="book-eyebrow">Reservations</div>
-    <h1>Book your <em>appointment</em>.</h1>
-    <p>Select your service, preferred stylist, and a time that works for you. We'll confirm your booking within the hour.</p>
-  </div>
+  <h1>Book your appointment</h1>
+  <p class="book-intro">Choose a service, a stylist and a time. We'll confirm your booking within the hour.</p>
 
   <form method="post" id="bookingForm">
     {% csrf_token %}
     <div class="book-layout">
       <div>
-        <!-- Service Selection -->
-        <div class="form-card" style="margin-bottom: 1.5rem;">
-          <div class="form-section">
-            <div class="form-section-title">01 — Select a Service</div>
-            <div class="services-select">
-              {% for service in services %}
-              <label class="option-card" onclick="selectService(this, '{{ service.pk }}', '{{ service.name }}', '{{ service.price }}', '{{ service.duration_minutes }}')">
-                <input type="radio" name="service" value="{{ service.pk }}" required>
-                <div class="option-check"></div>
-                <div class="option-icon">{{ service.icon }}</div>
-                <div class="option-name">{{ service.name }}</div>
-                <div class="option-meta">{{ service.duration_minutes }} min</div>
-                <div class="option-price">₦{{ service.price }}</div>
-              </label>
-              {% endfor %}
-            </div>
+        <section class="step">
+          <h2>1. Choose a service</h2>
+          <div class="options">
+            {% for service in services %}
+            <label class="option">
+              <input type="radio" name="service" value="{{ service.pk }}" required
+                     data-name="{{ service.name }}" data-price="₦{{ service.price|floatformat:'0g' }}" data-duration="{{ service.duration_minutes }}">
+              <strong>{{ service.name }}</strong>
+              <span>{{ service.duration_minutes }} min</span>
+              <b>₦{{ service.price|floatformat:"0g" }}</b>
+            </label>
+            {% endfor %}
           </div>
-        </div>
+        </section>
 
-        <!-- Stylist Selection -->
-        <div class="form-card" style="margin-bottom: 1.5rem;">
-          <div class="form-section">
-            <div class="form-section-title">02 — Choose your Stylist</div>
-            <div class="stylists-select">
-              {% for stylist in stylists %}
-              <label class="option-card" onclick="selectStylist(this, '{{ stylist.pk }}', '{{ stylist.name }}')">
-                <input type="radio" name="stylist" value="{{ stylist.pk }}" required>
-                <div class="option-check"></div>
-                <div class="option-icon" style="font-family:'Cormorant Garamond',serif; font-size:1.5rem; color:var(--gold);">{{ stylist.avatar_initials }}</div>
-                <div class="option-name">{{ stylist.name }}</div>
-                <div class="option-meta">{{ stylist.specialties }}</div>
-              </label>
-              {% endfor %}
-            </div>
+        <section class="step">
+          <h2>2. Choose a stylist</h2>
+          <div class="options">
+            {% for stylist in stylists %}
+            <label class="option">
+              <input type="radio" name="stylist" value="{{ stylist.pk }}" required data-name="{{ stylist.name }}">
+              <strong>{{ stylist.name }}</strong>
+              <span>{{ stylist.specialties }}</span>
+            </label>
+            {% endfor %}
           </div>
-        </div>
+        </section>
 
-        <!-- Date & Time -->
-        <div class="form-card" style="margin-bottom: 1.5rem;">
-          <div class="form-section">
-            <div class="form-section-title">03 — Date & Time</div>
-            <div class="form-row" style="margin-bottom: 1.5rem;">
-              <div class="form-group" style="margin:0">
-                <label>Date</label>
-                <input type="date" name="date" id="dateInput" min="{{ min_date }}" max="{{ max_date }}" required onchange="loadTimes()">
-              </div>
-            </div>
-            <div class="form-group">
-              <label>Available Times</label>
-              <input type="hidden" name="time" id="timeInput" required>
-              <div class="times-grid" id="timesGrid">
-                <span class="time-loading">Select a stylist and date to see available times.</span>
-              </div>
-            </div>
+        <section class="step">
+          <h2>3. Pick a date and time</h2>
+          <div class="field date-field">
+            <label for="dateInput">Date</label>
+            <input type="date" name="date" id="dateInput" min="{{ min_date }}" max="{{ max_date }}" required>
           </div>
-        </div>
+          <input type="hidden" name="time" id="timeInput">
+          <div class="times" id="timesGrid" aria-live="polite">
+            <span class="times-note">Choose a stylist and date to see open times.</span>
+          </div>
+          <p class="form-error" id="timeError" role="alert" hidden>Choose a time before confirming.</p>
+        </section>
 
-        <!-- Client Info -->
-        <div class="form-card">
-          <div class="form-section">
-            <div class="form-section-title">04 — Your Details</div>
-            <div class="form-row">
-              <div class="form-group">
-                <label>Full Name</label>
-                <input type="text" name="client_name" placeholder="Your name" required>
-              </div>
-              <div class="form-group">
-                <label>Email</label>
-                <input type="email" name="client_email" placeholder="you@email.com" required>
-              </div>
-            </div>
-            <div class="form-group">
-              <label>Phone (optional)</label>
-              <input type="tel" name="client_phone" placeholder="+234 xxx xxx xxxx">
-            </div>
-            <div class="form-group">
-              <label>Special Notes</label>
-              <textarea name="notes" placeholder="Any requests or preferences…"></textarea>
-            </div>
+        <section class="step">
+          <h2>4. Your details</h2>
+          <div class="field-row">
+            <div class="field"><label for="name">Full name</label><input id="name" type="text" name="client_name" autocomplete="name" maxlength="100" required></div>
+            <div class="field"><label for="email">Email</label><input id="email" type="email" name="client_email" autocomplete="email" required></div>
           </div>
-          <button type="submit" class="btn btn-solid" style="width:100%; justify-content:center; display:block; text-align:center;">
-            Confirm Reservation
-          </button>
-        </div>
+          <div class="field"><label for="phone">Phone (optional)</label><input id="phone" type="tel" name="client_phone" autocomplete="tel" maxlength="20" placeholder="+234 800 000 0000"></div>
+          <div class="field"><label for="notes">Notes for your stylist (optional)</label><textarea id="notes" name="notes"></textarea></div>
+          <button type="submit" class="btn btn-solid submit">Confirm booking</button>
+        </section>
       </div>
 
-      <!-- Summary Sidebar -->
-      <div>
-        <div class="summary-card">
-          <div class="summary-title">Booking Summary</div>
-          <div class="summary-item">
-            <div class="summary-item-label">Service</div>
-            <div class="summary-item-value" id="sum-service"><span class="summary-empty">Not selected</span></div>
-          </div>
-          <div class="summary-item">
-            <div class="summary-item-label">Stylist</div>
-            <div class="summary-item-value" id="sum-stylist"><span class="summary-empty">Not selected</span></div>
-          </div>
-          <div class="summary-item">
-            <div class="summary-item-label">Date & Time</div>
-            <div class="summary-item-value" id="sum-datetime"><span class="summary-empty">Not selected</span></div>
-          </div>
-          <div class="summary-item">
-            <div class="summary-item-label">Duration</div>
-            <div class="summary-item-value" id="sum-duration"><span class="summary-empty">—</span></div>
-          </div>
-          <hr class="summary-divider">
-          <div class="summary-item">
-            <div class="summary-item-label">Total</div>
-            <div class="summary-price" id="sum-price">₦—</div>
-          </div>
-        </div>
-      </div>
+      <aside class="summary">
+        <h2>Your booking</h2>
+        <dl>
+          <div><dt>Service</dt><dd id="sum-service">—</dd></div>
+          <div><dt>Stylist</dt><dd id="sum-stylist">—</dd></div>
+          <div><dt>When</dt><dd id="sum-datetime">—</dd></div>
+          <div><dt>Duration</dt><dd id="sum-duration">—</dd></div>
+          <div class="total"><dt>Total</dt><dd id="sum-price">₦—</dd></div>
+        </dl>
+      </aside>
     </div>
   </form>
 </div>
 
 <script>
-let selectedStylist = null;
-let selectedDate = null;
-
-function selectService(el, id, name, price, duration) {
-  document.querySelectorAll('.services-select .option-card').forEach(c => c.classList.remove('selected'));
-  el.classList.add('selected');
-  document.getElementById('sum-service').textContent = name;
-  document.getElementById('sum-price').textContent = '₦' + parseFloat(price).toLocaleString();
-  document.getElementById('sum-duration').textContent = duration + ' minutes';
-}
-
-function selectStylist(el, id, name) {
-  document.querySelectorAll('.stylists-select .option-card').forEach(c => c.classList.remove('selected'));
-  el.classList.add('selected');
-  selectedStylist = id;
-  document.getElementById('sum-stylist').textContent = name;
-  loadTimes();
-}
-
-function loadTimes() {
-  const dateInput = document.getElementById('dateInput');
-  selectedDate = dateInput.value;
-  const grid = document.getElementById('timesGrid');
-
-  if (!selectedDate) { return; }
-  if (!selectedStylist) {
-    grid.innerHTML = '<span class="time-loading">Please select a stylist first.</span>';
-    return;
-  }
-
-  grid.innerHTML = '<span class="time-loading">Loading availability…</span>';
-
-  fetch(`/api/available-times/?stylist=${selectedStylist}&date=${selectedDate}`)
-    .then(r => r.json())
-    .then(data => {
-      grid.innerHTML = '';
-      document.getElementById('timeInput').value = '';
-      data.times.forEach(t => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'time-btn';
-        btn.textContent = formatTime(t.time);
-        btn.disabled = !t.available;
-        if (t.available) {
-          btn.onclick = () => selectTime(btn, t.time);
-        }
-        grid.appendChild(btn);
-      });
-    });
-}
-
-function selectTime(btn, time) {
-  document.querySelectorAll('.time-btn').forEach(b => b.classList.remove('selected'));
-  btn.classList.add('selected');
-  document.getElementById('timeInput').value = time;
-  const dateVal = document.getElementById('dateInput').value;
-  document.getElementById('sum-datetime').textContent = dateVal + ' at ' + formatTime(time);
-}
+const form = document.getElementById('bookingForm');
+const dateInput = document.getElementById('dateInput');
+const timeInput = document.getElementById('timeInput');
+const grid = document.getElementById('timesGrid');
+const timeError = document.getElementById('timeError');
+const setText = (id, text) => { document.getElementById(id).textContent = text; };
+const checked = name => form.querySelector(`input[name="${name}"]:checked`);
+let latestRequest = 0;
 
 function formatTime(t) {
   const [h, m] = t.split(':').map(Number);
-  const ampm = h >= 12 ? 'PM' : 'AM';
-  const hour = h % 12 || 12;
-  return `${hour}:${m.toString().padStart(2,'0')} ${ampm}`;
+  return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`;
 }
+
+function note(text) {
+  const span = document.createElement('span');
+  span.className = 'times-note';
+  span.textContent = text;
+  grid.replaceChildren(span);
+}
+
+function syncSummary() {
+  const service = checked('service');
+  const stylist = checked('stylist');
+  if (service) {
+    setText('sum-service', service.dataset.name);
+    setText('sum-duration', service.dataset.duration + ' min');
+    setText('sum-price', service.dataset.price);
+  }
+  if (stylist) setText('sum-stylist', stylist.dataset.name);
+}
+
+async function loadTimes() {
+  const request = ++latestRequest;
+  timeInput.value = '';
+  setText('sum-datetime', '—');
+  const stylist = checked('stylist');
+  if (!stylist || !dateInput.value) return note('Choose a stylist and date to see open times.');
+
+  note('Loading times…');
+  try {
+    const params = new URLSearchParams({ stylist: stylist.value, date: dateInput.value });
+    const response = await fetch(`/api/available-times/?${params}`);
+    if (!response.ok) throw new Error(response.status);
+    const data = await response.json();
+    if (request !== latestRequest) return;   // a newer choice replaced this one
+    grid.replaceChildren(...data.times.map(({ time, available }) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'time-btn';
+      btn.textContent = formatTime(time);
+      btn.disabled = !available;
+      btn.setAttribute('aria-pressed', 'false');
+      btn.addEventListener('click', () => {
+        grid.querySelectorAll('.time-btn').forEach(b => b.setAttribute('aria-pressed', 'false'));
+        btn.setAttribute('aria-pressed', 'true');
+        timeInput.value = time;
+        timeError.hidden = true;
+        setText('sum-datetime', `${dateInput.value}, ${formatTime(time)}`);
+      });
+      return btn;
+    }));
+  } catch {
+    if (request === latestRequest) note("Couldn't load times. Pick the date again to retry.");
+  }
+}
+
+form.addEventListener('change', e => {
+  syncSummary();
+  if (e.target.name === 'stylist' || e.target.name === 'date') loadTimes();
+});
+
+form.addEventListener('submit', e => {
+  if (!timeInput.value) {
+    e.preventDefault();
+    timeError.hidden = false;
+    timeError.scrollIntoView({ block: 'center' });
+  }
+});
+
+// Preselect the service when arriving from the price list
+const wanted = new URLSearchParams(location.search).get('service');
+form.querySelectorAll('input[name="service"]').forEach(i => { if (i.value === wanted) i.checked = true; });
+syncSummary();
+if (checked('stylist') && dateInput.value) loadTimes();
 </script>
 {% endblock %}

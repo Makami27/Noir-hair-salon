@@ -1,354 +1,117 @@
 {% extends 'appointments/base.html' %}
-{% block title %}Noir & Co. — Luxury Hair Studio{% endblock %}
+{% load static %}
+{% block title %}Noir & Co. — Hair Studio in Lagos{% endblock %}
 
 {% block extra_styles %}
 <style>
-.hero {
-  min-height: calc(100vh - 70px);
-  display: flex; align-items: center;
-  padding: 0 3rem;
-  position: relative;
-  overflow: hidden;
+.hero { position: relative; overflow: hidden; height: clamp(580px, calc(100svh - var(--nav-h)), 880px); }
+.hero-photo {
+  position: absolute; top: 0; right: 0; height: 100%; width: min(54%, 820px);
+  object-fit: cover; object-position: 50% 8%;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%);
+          mask-image: linear-gradient(90deg, transparent, #000 14%);
 }
-.hero::before {
-  content: '';
-  position: absolute; inset: 0;
-  background: 
-    radial-gradient(ellipse 80% 60% at 50% 50%, rgba(201,168,76,0.06) 0%, transparent 70%);
+.hero-copy {
+  position: relative; height: 100%; width: 52%;
+  display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+  padding: 2rem 0 2rem clamp(1.25rem, 4vw, 3.5rem);
 }
-.hero-line {
-  position: absolute;
-  top: 50%; left: 0; right: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(201,168,76,0.15), transparent);
-}
-.hero-content { max-width: 700px; position: relative; z-index: 1; }
-.hero-eyebrow {
-  font-size: 0.7rem;
-  letter-spacing: 0.4em;
-  text-transform: uppercase;
-  color: var(--gold);
-  margin-bottom: 1.5rem;
-  display: flex; align-items: center; gap: 1rem;
-}
-.hero-eyebrow::before {
-  content: '';
-  display: block; width: 40px; height: 1px;
-  background: var(--gold);
-}
-.hero h1 {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: clamp(3rem, 6vw, 5.5rem);
-  font-weight: 300;
-  line-height: 1.05;
-  color: var(--text);
-  margin-bottom: 1.5rem;
-}
-.hero h1 em {
-  font-style: italic;
-  color: var(--gold);
-  font-weight: 300;
-}
-.hero p {
-  font-size: 1rem;
-  color: var(--text-muted);
-  line-height: 1.8;
-  max-width: 480px;
-  margin-bottom: 2.5rem;
-}
-.hero-actions { display: flex; gap: 1rem; align-items: center; }
-.hero-stats {
-  position: absolute;
-  right: 3rem; top: 50%;
-  transform: translateY(-50%);
-  display: flex; flex-direction: column; gap: 1.5rem;
-}
-.stat-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  padding: 1.2rem 1.5rem;
-  min-width: 140px;
-  text-align: center;
-}
-.stat-number {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 2.5rem;
-  color: var(--gold);
-  line-height: 1;
-  font-weight: 300;
-}
-.stat-label {
-  font-size: 0.65rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  margin-top: 0.3rem;
-}
+.hero h1 { font-size: clamp(3.4rem, 8.4vw, 8rem); color: var(--wine); line-height: 0.92; letter-spacing: -0.045em; }
+.hero p { font-size: 1.15rem; max-width: 27rem; margin: 1.75rem 0 2rem; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 
-/* Services */
-.section { padding: 5rem 3rem; }
-.section-header { margin-bottom: 3rem; }
-.section-eyebrow {
-  font-size: 0.68rem; letter-spacing: 0.4em; text-transform: uppercase;
-  color: var(--gold); margin-bottom: 1rem;
-  display: flex; align-items: center; gap: 1rem;
-}
-.section-eyebrow::before { content:''; width:30px; height:1px; background:var(--gold); display:block; }
-.section h2 {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: clamp(2rem, 4vw, 3.2rem);
-  font-weight: 300; color: var(--text);
-}
-.section h2 em { font-style: italic; color: var(--gold); }
-
-.services-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 1px;
-  background: var(--border);
-  border: 1px solid var(--border);
-}
-.service-card {
-  background: var(--surface);
-  transition: background 0.25s;
-  display: flex;
-  flex-direction: column;
-}
-.service-card:hover { background: var(--surface2); }
-
-.service-photo {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  background: #000;
-  overflow: hidden;
-}
-.service-photo img {
-  width: 100%; height: 100%;
-  object-fit: contain;
-  object-position: center;
-  display: block;
-  transition: opacity 0.2s;
-}
-.service-photo-fallback {
-  width: 100%; height: 100%;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 2.5rem;
-  background: var(--surface2);
-}
-.service-toggle {
-  position: absolute;
-  top: 0.75rem; right: 0.75rem;
-  display: flex;
-  border: 1px solid rgba(201,168,76,0.5);
-  background: rgba(10,10,10,0.75);
-  backdrop-filter: blur(6px);
-  border-radius: 2px;
-  overflow: hidden;
-  z-index: 2;
-}
-.service-toggle button {
-  border: none;
-  background: transparent;
-  color: var(--text-muted);
-  font-family: 'Jost', sans-serif;
-  font-size: 0.62rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  padding: 0.4rem 0.7rem;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-.service-toggle button.active { background: var(--gold); color: var(--bg); }
-
-.service-body { padding: 1.75rem; flex: 1; display: flex; flex-direction: column; }
-.service-name {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 1.3rem; font-weight: 400;
-  color: var(--text); margin-bottom: 0.5rem;
-}
-.service-desc { font-size: 0.85rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 1rem; flex: 1; }
-.service-meta { display: flex; justify-content: space-between; align-items: center; }
-.service-duration { font-size: 0.7rem; color: var(--text-dim); letter-spacing: 0.1em; }
-.service-price {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 1.4rem; color: var(--gold);
-}
-
-/* Team */
-.team-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: 1.5rem;
-}
-.stylist-card {
-  border: 1px solid var(--border);
-  padding: 2rem;
-  background: var(--surface);
-}
-.stylist-avatar {
-  width: 60px; height: 60px;
-  border-radius: 50%;
-  background: rgba(201,168,76,0.15);
-  border: 1px solid var(--gold);
-  display: flex; align-items: center; justify-content: center;
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 1.3rem; color: var(--gold);
-  margin-bottom: 1rem;
-}
-.stylist-name {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 1.3rem; color: var(--text); margin-bottom: 0.3rem;
-}
-.stylist-spec { font-size: 0.75rem; color: var(--gold); letter-spacing: 0.1em; margin-bottom: 0.8rem; }
-.stylist-bio { font-size: 0.85rem; color: var(--text-muted); line-height: 1.6; }
-
-.cta-section {
-  background: var(--surface);
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-  padding: 5rem 3rem;
-  text-align: center;
-}
-.cta-section h2 {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: clamp(2rem, 4vw, 3.5rem);
-  font-weight: 300; margin-bottom: 1rem;
-}
-.cta-section h2 em { font-style: italic; color: var(--gold); }
-.cta-section p { color: var(--text-muted); margin-bottom: 2rem; }
-
-/* ---------- Responsive: tablet ---------- */
-@media (max-width: 968px) {
-  .hero { padding: 6rem 2rem 3rem; flex-direction: column; align-items: flex-start; min-height: auto; }
-  .hero-stats {
-    position: static; transform: none;
-    flex-direction: row; flex-wrap: wrap;
-    margin-top: 2.5rem; width: 100%; gap: 1rem;
+@media (max-width: 800px) {
+  .hero { height: auto; }
+  .hero-photo {
+    position: static; display: block; width: 100%; height: 50svh; min-height: 320px;
+    -webkit-mask-image: linear-gradient(#000 80%, transparent);
+            mask-image: linear-gradient(#000 80%, transparent);
   }
-  .stat-card { flex: 1; min-width: 120px; }
-  .section { padding: 4rem 2rem; }
-  .cta-section { padding: 4rem 2rem; }
+  .hero-copy { width: 100%; padding: 0.5rem 1.25rem 3rem; }
 }
 
-/* ---------- Responsive: mobile ---------- */
-@media (max-width: 640px) {
-  .hero { padding: 5.5rem 1.25rem 2.5rem; }
-  .hero h1 { font-size: clamp(2.4rem, 11vw, 3.2rem); }
-  .hero p { max-width: 100%; font-size: 0.92rem; }
-  .hero-actions { flex-direction: column; align-items: stretch; gap: 0.75rem; width: 100%; }
-  .hero-actions .btn { text-align: center; width: 100%; }
-  .hero-stats { gap: 0.6rem; }
-  .stat-card { padding: 0.9rem 1rem; min-width: 100px; }
-  .stat-number { font-size: 2rem; }
+.section { padding: clamp(3.5rem, 8vw, 7rem) clamp(1.25rem, 4vw, 3.5rem); }
+.section h2 { font-size: clamp(2.4rem, 5vw, 4rem); margin-bottom: 2.5rem; }
 
-  .section { padding: 3rem 1.25rem; }
-  .section-header { margin-bottom: 2rem; }
-  .services-grid { grid-template-columns: 1fr; }
-  .team-grid { grid-template-columns: 1fr; }
-  .cta-section { padding: 3.5rem 1.25rem; }
+.menu { background: var(--wine-deep); color: var(--wall); }
+.menu-list { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); column-gap: 4rem; }
+.menu-item {
+  display: grid; grid-template-columns: 1fr auto; gap: 0.3rem 1.5rem; height: 100%;
+  padding: 1.5rem 0.75rem; border-top: 1px solid rgba(230,233,245,.25);
+  color: inherit; text-decoration: none; transition: background-color .2s;
 }
+.menu-item:hover { background: var(--wine); }
+.menu-item h3 { font-size: 1.5rem; font-weight: 700; }
+.menu-price { font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+.menu-desc { opacity: .82; max-width: 34rem; }
+.menu-time { opacity: .82; font-size: .9rem; text-align: right; white-space: nowrap; }
+.menu :focus-visible { outline-color: var(--wall); }
+
+.team { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 3rem 2.5rem; }
+.team li { border-top: 3px solid var(--ink); padding-top: 1.25rem; }
+.team-initials { font-size: clamp(4rem, 8vw, 6.5rem); font-weight: 800; color: var(--wine); line-height: 1; letter-spacing: -0.06em; margin-bottom: 1rem; }
+.team h3 { font-size: 1.6rem; }
+.team-spec { font-weight: 700; color: var(--wine); margin: 0.25rem 0 0.75rem; }
+.team-bio { color: var(--muted); max-width: 30rem; }
+
+.cta { background: var(--wine); color: var(--paper); display: flex; flex-wrap: wrap; gap: 2rem; justify-content: space-between; align-items: center; }
+.cta h2 { margin: 0; }
+.cta .btn { background: var(--paper); border-color: var(--paper); color: var(--wine-deep); font-size: 1.05rem; padding: 1rem 2.2rem; }
+.cta .btn:hover { background: var(--wall); border-color: var(--wall); }
+.cta :focus-visible { outline-color: var(--paper); }
 </style>
 {% endblock %}
 
 {% block content %}
 <section class="hero">
-  <div class="hero-line"></div>
-  <div class="hero-content">
-    <div class="hero-eyebrow">Luxury Hair Studio</div>
-    <h1>Where <em>style</em><br>meets<br>artistry.</h1>
-    <p>Noir & Co. is Lagos' premier destination for bespoke hair services. Every appointment is a private experience crafted around you.</p>
+  <img class="hero-photo" src="{% static 'appointments/hero-braids.webp' %}" width="1440" height="1774" fetchpriority="high"
+       alt="Smiling woman with long burgundy box braids and loose curls">
+  <div class="hero-copy">
+    <h1>Hair worth sitting for.</h1>
+    <p>Cuts, colour, treatments and bridal styling in Lagos, with a chair and a stylist set aside for you.</p>
     <div class="hero-actions">
-      <a href="/book/" class="btn btn-solid">Book an Appointment</a>
-      <a href="#services" class="btn">Explore Services</a>
-    </div>
-  </div>
-  <div class="hero-stats">
-    <div class="stat-card">
-      <div class="stat-number">{{ today_count }}</div>
-      <div class="stat-label">Today's Bookings</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-number">{{ upcoming_count }}</div>
-      <div class="stat-label">Upcoming</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-number">{{ services|length }}</div>
-      <div class="stat-label">Services</div>
+      <a href="/book/" class="btn btn-solid">Book an appointment</a>
+      <a href="#services" class="btn">See prices</a>
     </div>
   </div>
 </section>
 
-<section class="section" id="services">
-  <div class="section-header">
-    <div class="section-eyebrow">Our Offerings</div>
-    <h2>Curated <em>services</em><br>for the discerning.</h2>
-  </div>
-  <div class="services-grid">
+<section class="section menu" id="services">
+  <h2>Services and prices</h2>
+  <ul class="menu-list">
     {% for service in services %}
-    <div class="service-card">
-      <div class="service-photo">
-        {% if service.image %}
-        <img src="{{ service.image.url }}" alt="{{ service.name }} results" id="service-img-{{ service.pk }}" loading="lazy" width="1100" height="880">
-        {% if service.image_alt %}
-        <div class="service-toggle">
-          <button type="button" class="active" onclick="swapServiceImage(this, {{ service.pk }}, '{{ service.image.url }}')">Women</button>
-          <button type="button" onclick="swapServiceImage(this, {{ service.pk }}, '{{ service.image_alt.url }}')">{{ service.image_alt_label|default:"Men" }}</button>
-        </div>
-        {% endif %}
-        {% else %}
-        <div class="service-photo-fallback">{{ service.icon }}</div>
-        {% endif %}
-      </div>
-      <div class="service-body">
-        <div class="service-name">{{ service.name }}</div>
-        <div class="service-desc">{{ service.description }}</div>
-        <div class="service-meta">
-          <span class="service-duration">{{ service.duration_minutes }} min</span>
-          <span class="service-price">₦{{ service.price }}</span>
-        </div>
-      </div>
-    </div>
+    <li>
+      <a class="menu-item" href="/book/?service={{ service.pk }}">
+        <h3>{{ service.name }}</h3>
+        <span class="menu-price">₦{{ service.price|floatformat:"0g" }}</span>
+        <p class="menu-desc">{{ service.description }}</p>
+        <span class="menu-time">{{ service.duration_minutes }} min</span>
+      </a>
+    </li>
     {% empty %}
-    <div class="service-card"><div class="service-body"><p style="color:var(--text-muted)">No services available yet.</p></div></div>
+    <li>Our service list is being updated.</li>
     {% endfor %}
-  </div>
+  </ul>
 </section>
 
 <section class="section" id="team">
-  <div class="section-header">
-    <div class="section-eyebrow">Our Team</div>
-    <h2>Meet the <em>artisans</em>.</h2>
-  </div>
-  <div class="team-grid">
+  <h2>Who does your hair</h2>
+  <ul class="team">
     {% for stylist in stylists %}
-    <div class="stylist-card">
-      <div class="stylist-avatar">{{ stylist.avatar_initials }}</div>
-      <div class="stylist-name">{{ stylist.name }}</div>
-      <div class="stylist-spec">{{ stylist.specialties }}</div>
-      <div class="stylist-bio">{{ stylist.bio }}</div>
-    </div>
+    <li>
+      <div class="team-initials" aria-hidden="true">{{ stylist.avatar_initials }}</div>
+      <h3>{{ stylist.name }}</h3>
+      <p class="team-spec">{{ stylist.specialties }}</p>
+      <p class="team-bio">{{ stylist.bio }}</p>
+    </li>
     {% empty %}
-    <p style="color:var(--text-muted)">No stylists available yet.</p>
+    <li>Our stylist list is being updated.</li>
     {% endfor %}
-  </div>
+  </ul>
 </section>
 
-<section class="cta-section">
-  <h2>Ready for your<br><em>transformation</em>?</h2>
-  <p>Reserve your appointment in under two minutes.</p>
-  <a href="/book/" class="btn btn-solid">Book Now</a>
+<section class="section cta">
+  <h2>Pick your day.</h2>
+  <a href="/book/" class="btn">Book an appointment</a>
 </section>
-
-<script>
-function swapServiceImage(btn, serviceId, url) {
-  const img = document.getElementById('service-img-' + serviceId);
-  if (img) {
-    img.style.opacity = 0;
-    setTimeout(() => { img.src = url; img.style.opacity = 1; }, 120);
-  }
-  btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-}
-</script>
 {% endblock %}
